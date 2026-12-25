@@ -22,12 +22,15 @@ public class PlayerHooks implements Application.ActivityLifecycleCallbacks {
         if (BackKey.isAttached(player)) return;
         BackKey.attach(player);
         limitRefreshRate(player);
+        HomeButton.attach(player);
         LoadingCover.show(player);
         closeUnwantedKeyboard(player);
     }
 
     @Override public void onActivityStopped(Activity activity) {
-        if (activity instanceof MainActivity) setVisible(false);
+        if (!(activity instanceof MainActivity)) return;
+        if (Page.isOther()) KeyboardLink.goHome();
+        setVisible(false);
     }
 
     private static void setVisible(boolean visible) {

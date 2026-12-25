@@ -11,6 +11,7 @@ import app.andflix.mode.ChrootRest;
 import app.andflix.mode.ProotRest;
 import app.andflix.mode.Rest;
 import app.andflix.player.LoadingCover;
+import app.andflix.player.Page;
 import app.andflix.player.Player;
 import java.io.IOException;
 
@@ -68,6 +69,7 @@ public class PowerLink extends Link {
 
     private void closed() {
         LoadingCover.reset();
+        Page.set(Page.FIRST);
         Player.close(context);
     }
 }

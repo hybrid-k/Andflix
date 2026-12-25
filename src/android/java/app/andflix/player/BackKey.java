@@ -3,6 +3,7 @@ package app.andflix.player;
 import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.Window;
+import app.andflix.link.KeyboardLink;
 import com.termux.x11.LorieView;
 import com.termux.x11.MainActivity;
 import java.lang.reflect.InvocationTargetException;
@@ -10,15 +11,12 @@ import java.lang.reflect.Proxy;
 
 /**
  * Android's Back button goes back in Netflix, and leaves the app on Netflix's first page.
- * The Back swipe does nothing, because it is too easy to trigger while touching the video.
+ * On Netflix the Back swipe does nothing, because it is too easy to trigger while touching the video.
  */
 public class BackKey {
     private static final int ALT = 57;
     private static final int LEFT = 21;
     private static final int SWIPES = 2;
-    private static volatile boolean firstPage = true;
-
-    public static void setFirstPage(boolean first) { firstPage = first; }
 
     static boolean isAttached(MainActivity player) { return Proxy.isProxyClass(player.getWindow().getCallback().getClass()); }
 
@@ -37,7 +35,7 @@ public class BackKey {
 
     private static boolean handle(MainActivity player, KeyEvent event) {
         if (event.getKeyCode() != KeyEvent.KEYCODE_BACK) return false;
-        if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled() && !isSwipe(player)) goBack(player);
+        if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled() && (Page.isOther() || !isSwipe(player))) goBack(player);
         return true;
     }
 
@@ -46,7 +44,8 @@ public class BackKey {
     }
 
     private static void goBack(MainActivity player) {
-        if (firstPage) { player.moveTaskToBack(true); return; }
+        if (Page.isOther()) { KeyboardLink.goBack(); return; }
+        if (Page.isFirst()) { player.moveTaskToBack(true); return; }
         LorieView screen = player.getLorieView();
         screen.sendKeyEvent(0, ALT, true);
         screen.sendKeyEvent(0, LEFT, true);

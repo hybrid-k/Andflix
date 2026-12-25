@@ -29,10 +29,15 @@ start_display() {
   echo $! > "$DISPLAY_PID"
 }
 
-# Straight to Netflix if both extensions are installed. Otherwise a page that waits for them.
+all_extensions_installed() {
+  for id in $EXTENSIONS; do
+    ls -d $DEBIAN/home/tab/.config/google-chrome/Default/Extensions/${id}_* >/dev/null 2>&1 || return 1
+  done
+}
+
+# Straight to Netflix if all extensions are installed. Otherwise a page that waits for them.
 start_url() {
-  extensions=$DEBIAN/home/tab/.config/google-chrome/Default/Extensions
-  if ls -d $extensions/$EXTENSION/${EXTENSION_VERSION}_* $extensions/mdlbikciddolbenfkgggdegphnhmnfcg/*_* >/dev/null 2>&1
+  if all_extensions_installed
   then echo https://www.netflix.com/browse
   else echo file://$APP_DIR/start.html
   fi

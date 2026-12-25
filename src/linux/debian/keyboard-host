@@ -8,13 +8,17 @@ my $SOCKET = "\0$ENV{APP_ID}.keyboard";
 my %TO_APP = (
   '{"show":true}'   => '1',
   '{"show":false}'  => '0',
-  '{"first":true}'  => 'f',
-  '{"first":false}' => 'n',
   '{"ready":true}'  => 'r',
+  '{"page":"first"}'   => 'f',
+  '{"page":"netflix"}' => 'n',
+  '{"page":"other"}'   => 'o',
 );
 my %TO_EXTENSION = (
   v => '{"visible":true}',
   h => '{"visible":false}',
+  e => '{"open":"extensions"}',
+  b => '{"open":"previous"}',
+  m => '{"open":"netflix"}',
 );
 $SIG{PIPE} = 'IGNORE';
 binmode STDIN;

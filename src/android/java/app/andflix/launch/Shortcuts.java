@@ -10,12 +10,16 @@ import java.util.Arrays;
 /** The long-press menu of the app icon. */
 class Shortcuts {
     private static final String PREFIX = "app.andflix.";
+    private static final String EXTENSIONS = PREFIX + "EXTENSIONS";
 
     static void publish(Activity activity) {
         activity.getSystemService(ShortcutManager.class).setDynamicShortcuts(Arrays.asList(
-                shortcut(activity, Action.STOP, "Turn off", 0),
-                shortcut(activity, Action.REMOVE, "Delete all data", 1)));
+                shortcut(activity, PREFIX + Action.STOP, TurnOffActivity.class, "Turn off", 0),
+                shortcut(activity, EXTENSIONS, LaunchActivity.class, "Extensions", 1),
+                shortcut(activity, PREFIX + Action.REMOVE, LaunchActivity.class, "Delete all data", 2)));
     }
+
+    static boolean wantsExtensions(Intent intent) { return intent != null && EXTENSIONS.equals(intent.getAction()); }
 
     static Action actionOf(Intent intent) {
         String name = intent == null ? null : intent.getAction();
@@ -23,8 +27,8 @@ class Shortcuts {
         return Action.START;
     }
 
-    private static ShortcutInfo shortcut(Activity activity, Action action, String label, int rank) {
-        Intent intent = new Intent(PREFIX + action).setClass(activity, action == Action.STOP ? TurnOffActivity.class : LaunchActivity.class);
-        return new ShortcutInfo.Builder(activity, action.name()).setShortLabel(label).setRank(rank).setIntent(intent).build();
+    private static ShortcutInfo shortcut(Activity activity, String action, Class<?> target, String label, int rank) {
+        Intent intent = new Intent(action).setClass(activity, target);
+        return new ShortcutInfo.Builder(activity, action).setShortLabel(label).setRank(rank).setIntent(intent).build();
     }
 }

@@ -6,6 +6,7 @@ import android.os.Bundle;
 import app.andflix.debian.Action;
 import app.andflix.debian.Result;
 import app.andflix.debian.Runner;
+import app.andflix.link.KeyboardLink;
 import app.andflix.link.PowerLink;
 import app.andflix.mode.Mode;
 import app.andflix.player.Player;
@@ -22,6 +23,7 @@ public class LaunchActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        if (Shortcuts.wantsExtensions(getIntent())) KeyboardLink.showExtensions();
         if (PowerLink.isRunning() && Shortcuts.actionOf(getIntent()) == Action.START) {
             Player.open(this);
             finish();
@@ -37,7 +39,10 @@ public class LaunchActivity extends Activity {
         handle(getIntent());
     }
 
-    @Override protected void onNewIntent(Intent intent) { handle(intent); }
+    @Override protected void onNewIntent(Intent intent) {
+        if (Shortcuts.wantsExtensions(intent)) KeyboardLink.showExtensions();
+        handle(intent);
+    }
 
     @Override public void onBackPressed() { back.run(); }
 
