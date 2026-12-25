@@ -1,0 +1,58 @@
+{
+  "TranslateEnabled": false,
+  "PasswordManagerEnabled": false,
+  "PasswordLeakDetectionEnabled": false,
+  "AutofillAddressEnabled": false,
+  "AutofillCreditCardEnabled": false,
+  "PaymentMethodQueryEnabled": false,
+  "PromotionsEnabled": false,
+  "DefaultBrowserSettingEnabled": false,
+  "BackgroundModeEnabled": false,
+  "MetricsReportingEnabled": false,
+  "FeedbackSurveysEnabled": false,
+  "UserFeedbackAllowed": false,
+  "SearchSuggestEnabled": false,
+  "SpellcheckEnabled": false,
+  "ShoppingListEnabled": false,
+  "LiveCaptionEnabled": false,
+  "EnableMediaRouter": false,
+  "PrivacySandboxPromptEnabled": false,
+  "PrivacySandboxAdTopicsEnabled": false,
+  "PrivacySandboxSiteEnabledAdsEnabled": false,
+  "PrivacySandboxAdMeasurementEnabled": false,
+  "AudioCaptureAllowed": false,
+  "VideoCaptureAllowed": false,
+  "ScreenCaptureAllowed": false,
+  "DefaultNotificationsSetting": 2,
+  "DefaultGeolocationSetting": 2,
+  "DefaultPopupsSetting": 2,
+  "DefaultSensorsSetting": 2,
+  "DefaultWebUsbGuardSetting": 2,
+  "DefaultWebBluetoothGuardSetting": 2,
+  "DefaultWebHidGuardSetting": 2,
+  "DefaultSerialGuardSetting": 2,
+  "DefaultFileSystemReadGuardSetting": 2,
+  "DefaultFileSystemWriteGuardSetting": 2,
+  "DefaultLocalFontsSetting": 2,
+  "DefaultWindowManagementSetting": 2,
+  "GenAiDefaultSettings": 2,
+  "BrowserSignin": 0,
+  "SyncDisabled": true,
+  "HideWebStoreIcon": true,
+  "LensOverlaySettings": 1,
+  "LensRegionSearchEnabled": false,
+  "ForcedLanguages": [
+    "en-US"
+  ],
+  "HomepageIsNewTabPage": false,
+  "HomepageLocation": "https://www.netflix.com/browse",
+  "ExtensionSettings": {
+    "mdlbikciddolbenfkgggdegphnhmnfcg": {
+      "installation_mode": "normal_installed",
+      "update_url": "https://clients2.google.com/service/update2/crx"
+    },
+    "ghbmnnjooekpmoecnnnilnnbdlolhkhi": {
+      "installation_mode": "removed"
+    }
+  }
+}

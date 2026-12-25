@@ -1,0 +1,9 @@
+#!/usr/bin/perl
+# Without root the app rests Chrome by itself. This open connection tells it that Chrome is running.
+use strict;
+use warnings;
+use Socket;
+
+socket(my $app, AF_UNIX, SOCK_STREAM, 0) or exit 1;
+connect($app, pack_sockaddr_un("\0$ENV{APP_ID}.power")) or exit 1;
+while (sysread($app, my $byte, 1)) { }

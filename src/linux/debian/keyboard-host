@@ -1,0 +1,58 @@
+#!/usr/bin/perl
+# Chrome native messaging host between the extension and the app. The app side uses one-letter codes.
+use strict;
+use warnings;
+use Socket;
+
+my $SOCKET = "\0$ENV{APP_ID}.keyboard";
+my %TO_APP = (
+  '{"show":true}'   => '1',
+  '{"show":false}'  => '0',
+  '{"first":true}'  => 'f',
+  '{"first":false}' => 'n',
+  '{"ready":true}'  => 'r',
+);
+my %TO_EXTENSION = (
+  v => '{"visible":true}',
+  h => '{"visible":false}',
+);
+$SIG{PIPE} = 'IGNORE';
+binmode STDIN;
+binmode STDOUT;
+
+sub read_bytes {
+  my ($size) = @_;
+  my $data = '';
+  while (length $data < $size) {
+    sysread(STDIN, $data, $size - length $data, length $data) or exit;
+  }
+  return $data;
+}
+
+sub connect_app {
+  socket(my $app, AF_UNIX, SOCK_STREAM, 0) or return;
+  return connect($app, pack_sockaddr_un($SOCKET)) ? $app : undef;
+}
+
+my $app = connect_app();
+while (1) {
+  my $ready = '';
+  vec($ready, fileno STDIN, 1) = 1;
+  vec($ready, fileno $app, 1) = 1 if $app;
+  next if select($ready, undef, undef, undef) < 0;
+
+  if ($app && vec($ready, fileno $app, 1)) {
+    if (sysread($app, my $code, 1)) {
+      my $message = $TO_EXTENSION{$code};
+      syswrite(STDOUT, pack('L', length $message) . $message) if $message;
+    }
+    else { undef $app }
+  }
+  if (vec($ready, fileno STDIN, 1)) {
+    my $size = unpack 'L', read_bytes(4);
+    exit 1 if $size > 1024;
+    my $code = $TO_APP{ read_bytes($size) };
+    $app ||= connect_app();
+    syswrite($app, $code) if $app && defined $code;
+  }
+}

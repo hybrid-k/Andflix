@@ -1,0 +1,34 @@
+#!/usr/bin/perl
+# Carries PulseAudio's output (16-bit stereo, 48 kHz) to the app. Small buffers keep sound and picture together.
+use strict;
+use warnings;
+use Fcntl;
+use Socket;
+
+my $SOCKET = "\0$ENV{APP_ID}.audio";
+my $CHUNK = 1920;    # 10 ms
+$SIG{PIPE} = 'IGNORE';
+sysopen(my $pipe, $ARGV[0], O_RDONLY) or die "pipe: $!";
+
+sub connect_app {
+  socket(my $app, AF_UNIX, SOCK_STREAM, 0) or die "socket: $!";
+  setsockopt($app, SOL_SOCKET, SO_SNDBUF, 4096);
+  return connect($app, pack_sockaddr_un($SOCKET)) ? $app : undef;
+}
+
+sub write_all {
+  my ($app, $data) = @_;
+  my $done = 0;
+  while ($done < length $data) {
+    my $n = syswrite($app, $data, length($data) - $done, $done) or return 0;
+    $done += $n;
+  }
+  return 1;
+}
+
+my $app;
+while (sysread($pipe, my $data, $CHUNK)) {
+  $app ||= connect_app();
+  if (!$app) { select(undef, undef, undef, 0.01); next }
+  write_all($app, $data) or undef $app;
+}

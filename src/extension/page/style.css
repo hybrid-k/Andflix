@@ -1,0 +1,12 @@
+* {
+  cursor: none !important;
+}
+
+:not(input, textarea) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+[data-uia="control-fullscreen-enter"] {
+  visibility: hidden !important;
+}
