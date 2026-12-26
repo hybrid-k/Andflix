@@ -12,7 +12,6 @@ APP_DIR = "file:///opt/andflix"
 UPDATE_URL = f"{APP_DIR}/update.xml"
 DATE = (1981, 1, 1, 0, 0, 0)
 MAIN = "andflix"  # always on, because the app needs it; the user can turn off the others
-STORE_EXTENSION = "mdlbikciddolbenfkgggdegphnhmnfcg"  # New Netflix 1080p
 
 
 def openssl(*args, data=None):
@@ -95,12 +94,10 @@ def build(folder):
     """Packs every subfolder that has a manifest.json: andflix, adblocker."""
     extensions = [Extension(path.parent) for path in sorted(folder.glob("*/manifest.json"))]
     main = next(extension for extension in extensions if extension.name == MAIN)
-    installed = [f"{extension.id}/{extension.version}" for extension in extensions] + [f"{STORE_EXTENSION}/*"]
     base = json.loads((folder / "policy.json").read_text())
     return {
         **{f"{extension.name}.crx": extension.crx for extension in extensions},
         "update.xml": update_xml(extensions).encode(),
         "policy.json": json.dumps(policy(base, extensions), indent=2).encode(),
         "native.json": json.dumps(native_host(main), indent=2).encode(),
-        "extension.sh": f"EXTENSIONS='{' '.join(installed)}'\n".encode(),
     }

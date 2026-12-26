@@ -1,4 +1,4 @@
-"""Embeds the official Termux:X11 build: its code and resources under this app's ID, name and icon."""
+"""Embeds the official Termux:X11 build: its code and resources under this app's ID, name and icon, without its notification."""
 import hashlib
 import struct
 import zipfile
@@ -11,6 +11,11 @@ X11_ID = "com.termux.x11"
 X11_NAME = "Termux:X11"
 SHA256 = "88e95cb24be9f36d20b6a9c1a991c446d0b8ef66e8f01252cf3e2cac38a6dda7"
 DATE = (1981, 1, 1, 1, 1, 0)
+
+# Where this build creates its notification channel and shows its notification. Android asks for permission because of them.
+NOTIFICATION_CALLS = {679512: "6e2041013100", 717050: "6e3044015108", 717136: "6e3044012100"}
+# It also asks by itself, unless it already has the permission. It always has this one.
+NOTIFY, ALWAYS_ALLOWED = "android.permission.POST_NOTIFICATIONS", "android.permission.INTERNET"
 
 
 def uleb128(number):
@@ -35,7 +40,8 @@ def renamed_dex(apk, app_id):
         raise SystemExit(f"{apk.name} is not the expected build")
     with zipfile.ZipFile(apk) as z:
         dex = bytearray(z.read("classes.dex"))
-    names = {X11_ID: app_id, X11_NAME: APP_NAME}
+    remove_calls(dex)
+    names = {X11_ID: app_id, X11_NAME: APP_NAME, NOTIFY: ALWAYS_ALLOWED}
     count, table = struct.unpack_from("<II", dex, 0x38)
     for entry in range(table, table + 4 * count, 4):
         new = names.pop(read_string(dex, *struct.unpack_from("<I", dex, entry)), None)
@@ -45,6 +51,14 @@ def renamed_dex(apk, app_id):
     if names:
         raise SystemExit(f"not found in classes.dex: {names}")
     return fix_header(dex)
+
+
+def remove_calls(dex):
+    for offset, call in NOTIFICATION_CALLS.items():
+        call = bytes.fromhex(call)
+        if dex[offset:offset + len(call)] != call:
+            raise SystemExit(f"no notification call at {offset}")
+        dex[offset:offset + len(call)] = bytes(len(call))
 
 
 def fix_header(dex):

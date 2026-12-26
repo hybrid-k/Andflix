@@ -9,16 +9,16 @@ my %TO_APP = (
   '{"show":true}'   => '1',
   '{"show":false}'  => '0',
   '{"ready":true}'  => 'r',
-  '{"page":"first"}'   => 'f',
+  '{"page":"nothing"}' => 'f',
+  '{"page":"menus"}'   => 'l',
+  '{"page":"video"}'   => 'w',
   '{"page":"netflix"}' => 'n',
-  '{"page":"other"}'   => 'o',
 );
 my %TO_EXTENSION = (
   v => '{"visible":true}',
   h => '{"visible":false}',
-  e => '{"open":"extensions"}',
-  b => '{"open":"previous"}',
-  m => '{"open":"netflix"}',
+  m => '{"open":"nothing"}',
+  s => '{"open":"session"}',
 );
 $SIG{PIPE} = 'IGNORE';
 binmode STDIN;
@@ -31,6 +31,17 @@ sub read_bytes {
     sysread(STDIN, $data, $size - length $data, length $data) or exit;
   }
   return $data;
+}
+
+# "p" is followed by a line of JSON.
+sub read_line {
+  my ($app) = @_;
+  my $line = '';
+  while (sysread($app, my $char, 1)) {
+    return $line if $char eq "\n";
+    $line .= $char;
+  }
+  return undef;
 }
 
 sub connect_app {
@@ -47,15 +58,16 @@ while (1) {
 
   if ($app && vec($ready, fileno $app, 1)) {
     if (sysread($app, my $code, 1)) {
-      my $message = $TO_EXTENSION{$code};
+      my $message = $code eq 'p' ? read_line($app) : $TO_EXTENSION{$code};
       syswrite(STDOUT, pack('L', length $message) . $message) if $message;
     }
     else { undef $app }
   }
   if (vec($ready, fileno STDIN, 1)) {
     my $size = unpack 'L', read_bytes(4);
-    exit 1 if $size > 1024;
-    my $code = $TO_APP{ read_bytes($size) };
+    exit 1 if $size > 65536;
+    my $message = read_bytes($size);
+    my $code = $message =~ /^\{"session":"([^"\\]+)"\}$/ ? "s$1\n" : $TO_APP{$message};
     $app ||= connect_app();
     syswrite($app, $code) if $app && defined $code;
   }

@@ -1,5 +1,5 @@
 #!/usr/bin/perl
-# Without root the app rests Chrome by itself. This open connection tells it that Chrome is running.
+# This open connection tells the app that Chrome is running.
 use strict;
 use warnings;
 use Socket;

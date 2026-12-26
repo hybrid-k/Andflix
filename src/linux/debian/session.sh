@@ -25,11 +25,13 @@ start_sound() {
 start_sound
 for _ in $(seq 500); do [ -S /tmp/.X11-unix/X0 ] && break; sleep 0.02; done
 openbox --sm-disable &
-if [ "$MODE" = proot ]; then $APP/alive & fi
+$APP/alive &
 
 # Android 12 and later kill an app's processes when the whole device has more than 32 of them, so Chrome runs in as few as it can.
 FEWER=NetworkServiceInProcess2
 SEPARATE=StorageServiceOutOfProcess,AudioServiceOutOfProcess,PreloadTopChromeWebUI,SpareRendererForSitePerProcess
+# The address bar is never seen, but its lists are web pages that would take memory.
+ADDRESS_BAR=WebUIOmniboxPopup,WebUIOmniboxAimPopup,WebUIOmniboxFullPopup
 
 FLAGS=(
   --no-sandbox --test-type
@@ -37,8 +39,9 @@ FLAGS=(
   --kiosk --hide-scrollbars --hide-crash-restore-bubble --force-dark-mode
   --ozone-platform=x11 --touch-events=enabled --overscroll-history-navigation=0
   --disable-gpu --disable-gpu-watchdog --disable-hang-monitor
+  --autoplay-policy=no-user-gesture-required
   --no-zygote --in-process-gpu
-  --enable-features=$FEWER --disable-features=$SEPARATE
+  --enable-features=$FEWER --disable-features=$SEPARATE,$ADDRESS_BAR
   --force-device-scale-factor="$SCALE"
 )
-exec /opt/google/chrome/chrome "${FLAGS[@]}" $EXTRA_FLAGS "$START_URL"
+exec /opt/google/chrome/chrome "${FLAGS[@]}" $EXTRA_FLAGS file://$APP/start.html

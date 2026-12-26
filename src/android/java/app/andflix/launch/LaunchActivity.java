@@ -2,71 +2,85 @@ package app.andflix.launch;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.ShortcutManager;
 import android.os.Bundle;
+import app.andflix.browse.BrowseActivity;
 import app.andflix.debian.Action;
 import app.andflix.debian.Result;
 import app.andflix.debian.Runner;
 import app.andflix.link.KeyboardLink;
 import app.andflix.link.PowerLink;
-import app.andflix.mode.Mode;
+import app.andflix.player.Page;
 import app.andflix.player.Player;
 
-/** Starts Chrome and hands over to the player. Shows text only for the one-time setup and for problems. */
+/** Starts Chrome and hands over to the menus or the player. Shows text only for the one-time setup and for problems. */
 public class LaunchActivity extends Activity {
-    private static final String MAGISK = "com.topjohnwu.magisk";
-    private static final String NO_ROOT = "noRoot";
+    private static final String PLAYER = "app.andflix.PLAYER";
+    private static final String REMOVE = "app.andflix.REMOVE";
 
     private LaunchScreen screen;
-    private Mode mode;
     private boolean busy;
-    private Runnable back = this::finish;
+    private boolean displayed;
+
+    /** Shows what Chrome plays, and starts Chrome first if it was turned off meanwhile. */
+    public static void openPlayer(Activity from) {
+        if (PowerLink.isRunning()) Player.open(from);
+        else open(from, PLAYER);
+    }
+
+    /** Deletes Debian, Chrome and the sign-in. */
+    public static void removeAll(Activity from) { open(from, REMOVE); }
+
+    private static void open(Activity from, String action) { from.startActivity(new Intent(action).setClass(from, LaunchActivity.class)); }
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        if (Shortcuts.wantsExtensions(getIntent())) KeyboardLink.showExtensions();
-        if (PowerLink.isRunning() && Shortcuts.actionOf(getIntent()) == Action.START) {
-            Player.open(this);
+        if (PowerLink.isRunning() && !isFor(REMOVE)) {
+            openScreen();
             finish();
             return;
         }
+        getSystemService(ShortcutManager.class).removeAllDynamicShortcuts(); // Andflix 1.1 had its settings there
         screen = new LaunchScreen(this);
-        Shortcuts.publish(this);
-        Environment.choose(this);
-    }
-
-    void begin(Mode mode) {
-        this.mode = mode;
-        handle(getIntent());
+        begin();
     }
 
     @Override protected void onNewIntent(Intent intent) {
-        if (Shortcuts.wantsExtensions(intent)) KeyboardLink.showExtensions();
-        handle(intent);
+        setIntent(intent);
+        if (!busy) begin();
+        else if (displayed) openScreen();
     }
 
-    @Override public void onBackPressed() { back.run(); }
+    private boolean isFor(String action) { return action.equals(getIntent().getAction()); }
 
-    private void handle(Intent intent) {
-        if (mode == null) return;
-        Action action = Shortcuts.actionOf(intent);
-        if (busy) return;
-        if (action == Action.REMOVE) confirmRemove();
-        else run(action);
+    private void begin() { run(isFor(REMOVE) ? Action.REMOVE : Action.START); }
+
+    private void openScreen() {
+        if (isFor(PLAYER) || Page.isOpen()) Player.open(this);
+        else Player.openMenus(this);
     }
 
-    void run(Action action) {
+    private void display() {
+        displayed = true;
+        Player.keepRunning(this);
+        openScreen();
+    }
+
+    private void run(Action action) {
         busy = true;
-        back = this::finish;
+        displayed = false;
         screen.working(action.title);
-        Runner runner = new Runner(this, mode, action);
+        Runner runner = new Runner(this, action);
         runner.onText(text -> runOnUiThread(() -> screen.working(action.title + "\n\n" + text)));
-        runner.onDisplay(() -> runOnUiThread(() -> Player.open(this)));
+        runner.onDisplay(() -> runOnUiThread(this::display));
         new Thread(() -> {
             if (action == Action.REMOVE) PowerLink.shutDown();
             else PowerLink.awaitClosed();
             Result result = runner.run();
             runOnUiThread(() -> finished(action, result));
         }).start();
+        if (action == Action.REMOVE) BrowseActivity.signOut();
+        else if (!isFor(PLAYER)) BrowseActivity.startOver();
     }
 
     private void finished(Action action, Result result) {
@@ -74,10 +88,14 @@ public class LaunchActivity extends Activity {
         if (isDestroyed()) return;
         switch (result.status) {
             case OK: succeeded(action); break;
-            case ROOT_DENIED: rootDenied(action); break;
             case NOT_SET_UP: askSetup(); break;
-            default: screen.ask("Something went wrong.\n\n" + result.text, "Try again", () -> run(action), "Close", this::finish);
+            default: screen.ask("Something went wrong.\n\n" + result.text, "Try again", () -> run(action), "Close", this::giveUp);
         }
+    }
+
+    private void giveUp() {
+        KeyboardLink.closePage();
+        finish();
     }
 
     private void succeeded(Action action) {
@@ -85,49 +103,9 @@ public class LaunchActivity extends Activity {
         finish();
     }
 
-    void rootDenied(Action action) {
-        if (getPreferences(MODE_PRIVATE).getBoolean(NO_ROOT, false)) { withoutRoot(action); return; }
-        Intent magisk = getPackageManager().getLaunchIntentForPackage(MAGISK);
-        String text = "This device is rooted, and Andflix starts faster with root.\n"
-                + "Allow Andflix in your root app (Magisk: Superuser tab, then +), and try again.";
-        screen.ask(text, magisk != null ? "Open Magisk" : "Try again", () -> {
-            if (magisk == null) { run(action); return; }
-            startActivity(magisk);
-            finish();
-        }, "Continue without root", () -> {
-            getPreferences(MODE_PRIVATE).edit().putBoolean(NO_ROOT, true).apply();
-            withoutRoot(action);
-        });
-    }
-
-    private void withoutRoot(Action action) {
-        mode = Mode.PROOT;
-        run(action);
-    }
-
     private void askSetup() {
-        back = Mode.hasSu() ? this::chooseAgain : this::finish;
         screen.ask("One-time setup\n\nDebian and Chrome will be downloaded from their official servers.\n"
                 + "This needs 2.5 GB of free space and uses about 1.5 GB afterwards.",
-                "Set up", () -> run(Action.SETUP), "Cancel", back);
-    }
-
-    private void chooseAgain() {
-        back = this::finish;
-        getPreferences(MODE_PRIVATE).edit().remove(NO_ROOT).apply();
-        screen.ask("Andflix starts faster with root.", "Use root", () -> {
-            mode = Mode.CHROOT;
-            run(Action.START);
-        }, "Continue without root", this::declineRoot);
-    }
-
-    private void declineRoot() {
-        getPreferences(MODE_PRIVATE).edit().putBoolean(NO_ROOT, true).apply();
-        withoutRoot(Action.START);
-    }
-
-    private void confirmRemove() {
-        screen.ask("Delete Debian, Chrome, and your Netflix sign-in?\nThis cannot be undone.",
-                "Delete", () -> run(Action.REMOVE), "Cancel", this::finish);
+                "Set up", () -> run(Action.SETUP), "Cancel", this::finish);
     }
 }

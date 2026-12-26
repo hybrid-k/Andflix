@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Run by the app. MODE is "chroot" (root) or "proot" (no root).
+# Run by the app.
 HERE=$(cd "$(dirname "$0")" && pwd)
 DEBIAN=${FILES:?}/debian
 APP_UID=$(stat -c %u "$FILES")
@@ -20,7 +20,7 @@ wait_until() { # tries, command: checks every 0.1 s
   done
 }
 
-for part in $MODE extension setup start stop; do . "$HERE/$part.sh"; done
+for part in proot setup start stop; do . "$HERE/$part.sh"; done
 
 case "$1" in
   start) is_ready || exit $NOT_SET_UP; start ;;
@@ -28,6 +28,5 @@ case "$1" in
   stop) stop ;;
   remove) remove ;;
   session) run_session ;;
-  power) run_power ;;
   *) echo "usage: main.sh start|setup|stop|remove"; exit 2 ;;
 esac

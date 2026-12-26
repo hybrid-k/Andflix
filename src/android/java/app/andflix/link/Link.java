@@ -9,7 +9,6 @@ import java.io.IOException;
 
 /** A local socket that programs inside Debian connect to, one at a time. */
 abstract class Link {
-    private static final int ROOT = 0;
     private static final String TAG = "Andflix";
 
     private final String address;
@@ -35,8 +34,7 @@ abstract class Link {
 
     private void accept(LocalServerSocket server) {
         try (LocalSocket socket = server.accept()) {
-            int uid = socket.getPeerCredentials().getUid();
-            if (uid == ROOT || uid == Process.myUid()) serve(socket);
+            if (socket.getPeerCredentials().getUid() == Process.myUid()) serve(socket);
         } catch (IOException e) {
             Log.d(TAG, name + " link closed: " + e.getMessage());
         }

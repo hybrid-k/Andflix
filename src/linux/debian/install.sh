@@ -25,5 +25,4 @@ apt-get -qq install -y --no-install-recommends openbox xkb-data pulseaudio dbus 
 rm -f $LIST $KEY
 apt-get clean
 
-getent group inet >/dev/null || groupadd -g 3003 inet
-id tab >/dev/null 2>&1 || useradd -m -u $APP_UID -s /bin/bash -G inet tab
+id tab >/dev/null 2>&1 || useradd -m -u $APP_UID -s /bin/bash tab

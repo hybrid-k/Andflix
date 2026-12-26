@@ -4,12 +4,10 @@ import android.content.Context;
 import android.net.LocalSocket;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.Process;
 import android.os.SystemClock;
 import android.util.Log;
-import app.andflix.mode.ChrootRest;
-import app.andflix.mode.ProotRest;
-import app.andflix.mode.Rest;
+import app.andflix.browse.BrowseActivity;
+import app.andflix.debian.Rest;
 import app.andflix.player.LoadingCover;
 import app.andflix.player.Page;
 import app.andflix.player.Player;
@@ -34,13 +32,23 @@ public class PowerLink extends Link {
 
     public static boolean isRunning() { return rest != null && !closing; }
 
+    static boolean isVisible() { return visible; }
+
     public static void setVisible(boolean now) {
         visible = now;
         Rest current = rest;
         if (current != null) current.setVisible(now);
     }
 
-    /** Closes Chrome however it was started, even if root was allowed or taken away since. Returns false if it was not running. */
+    /** Lets Chrome do something out of sight before it rests again. */
+    static void wake() {
+        Rest current = rest;
+        if (current == null || visible) return;
+        current.setVisible(true);
+        current.setVisible(false);
+    }
+
+    /** Closes Chrome. Returns false if it was not running. */
     public static boolean shutDown() {
         Rest current = rest;
         if (current == null) return false;
@@ -56,8 +64,7 @@ public class PowerLink extends Link {
     }
 
     @Override void serve(LocalSocket socket) throws IOException {
-        boolean root = socket.getPeerCredentials().getUid() != Process.myUid();
-        rest = root ? new ChrootRest(socket) : new ProotRest(context);
+        rest = new Rest(context);
         try {
             rest.setVisible(visible);
             while (socket.getInputStream().read() >= 0) Log.d("Andflix", "power");
@@ -69,7 +76,8 @@ public class PowerLink extends Link {
 
     private void closed() {
         LoadingCover.reset();
-        Page.set(Page.FIRST);
+        Page.reset();
         Player.close(context);
+        BrowseActivity.dropKept();
     }
 }

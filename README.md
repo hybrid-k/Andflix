@@ -11,27 +11,15 @@ You need ARM64, Android 8 or later, and 2.5 GB of free space. Once installed, it
 
 1. Download the APK from the [releases page](https://github.com/hybrid-k/Andflix/releases) and install it.
    If Google Play Protect says **Unsafe app blocked**, open **More details** and tap **Install anyway**. The warning appears because the app targets an older version of Android, which it needs to run Debian.
-2. If your device is rooted, allow Andflix in your root app first. (optional)
-3. Open Andflix and tap **Set up**. It installs Debian and Chrome, which takes a few minutes.
-
-You can turn root access on or off at any time. Debian, Chrome and your sign-in stay as they are.
-If root access is set up, it runs in chroot, so it is a little faster than on unrooted devices, where it runs in proot.
+2. Open Andflix and tap **Set up**. It installs Debian and Chrome, which takes a few minutes.
 
 ## Good to know
 
-- Leaving the app or swiping it away only pauses it, so it reopens right away. It turns off after 30 minutes. To turn it off now, long-press the icon and tap **Turn off**.
+- Open the app's settings with the <img src=".github/settings.svg" width="18" align="top" alt="settings"> button at the top.
+- Leaving the app or swiping it away only pauses it, so it reopens right away. It turns off after 30 minutes. To turn it off now, tap **Turn off** in the settings.
 - FHD works together with the third-party extension [New Netflix 1080p](https://chromewebstore.google.com/detail/new-netflix-1080p/mdlbikciddolbenfkgggdegphnhmnfcg), which is installed automatically. It could therefore be blocked at any time.
-- Ads are removed by [Netflix AD Blocker](https://github.com/hybrid-k/Andflix/tree/main/src/extension/adblocker), an extension I made that is installed along with the app. If you do not want it, long-press the icon, tap **Extensions** and turn it off.
-- Video is played by the CPU. It may stutter on slow devices.
-
-## Build
-
-```sh
-pip install pillow
-python3 build/build.py
-```
-
-Only macOS and x86-64 Linux with Python 3.12 or later, curl and OpenSSL installed are supported.
+- Ads are removed by [NFAB](https://github.com/hybrid-k/NFAB), an extension I made that is installed along with the app. If you do not want it, turn it off in the settings.
+- The menus run in WebView. Video is played by the CPU in proot, without root, so it may stutter on slow devices.
 
 ## License
 

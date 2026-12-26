@@ -12,10 +12,10 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 /** A toast that looks like those of current Android. Apps with an old target SDK only get the old, square one. */
-class Notice {
+public class Notice {
     private static final int[] COLORS = {android.R.attr.colorBackgroundFloating, android.R.attr.textColorPrimary};
 
-    static void show(Context context, String text) {
+    public static void show(Context context, String text) {
         int theme = Build.VERSION.SDK_INT >= 29 ? android.R.style.Theme_DeviceDefault_DayNight : android.R.style.Theme_DeviceDefault_Light;
         Context themed = new ContextThemeWrapper(context.getApplicationContext(), theme);
         Toast toast = new Toast(themed);

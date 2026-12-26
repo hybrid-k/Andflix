@@ -1,4 +1,4 @@
-package app.andflix.mode;
+package app.andflix.debian;
 
 import android.content.Context;
 import android.os.Handler;
@@ -6,14 +6,13 @@ import android.os.HandlerThread;
 import android.os.Process;
 import android.system.ErrnoException;
 import android.system.Os;
-import app.andflix.debian.Action;
-import app.andflix.debian.Runner;
+import app.andflix.link.PowerLink;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Without root, the app freezes and thaws its own proot processes. */
-public class ProotRest implements Rest {
+/** Freezes everything inside Debian while the player is out of sight, and thaws it again. */
+public class Rest {
     private static final int SIGCONT = 18;
     private static final int SIGSTOP = 19;
     private static final int FREEZE_MS = 35_000; // Chrome saves cookies every 30 seconds
@@ -24,26 +23,25 @@ public class ProotRest implements Rest {
     private static final Handler WORKER = worker();
     private final Context context;
 
-    public ProotRest(Context context) { this.context = context; }
+    public Rest(Context context) { this.context = context; }
 
-    @Override public void setVisible(boolean visible) {
+    public void setVisible(boolean visible) {
         WORKER.removeCallbacksAndMessages(null);
-        if (visible) {
-            WORKER.post(ProotRest::thaw);
-        } else {
-            WORKER.postDelayed(ProotRest::freeze, FREEZE_MS);
-            WORKER.postDelayed(this::stop, SHUTDOWN_MS);
+        WORKER.post(Rest::thaw);
+        if (!visible) {
+            WORKER.postDelayed(Rest::freeze, FREEZE_MS);
+            WORKER.postDelayed(() -> new Thread(PowerLink::shutDown).start(), SHUTDOWN_MS);
         }
     }
 
-    @Override public void shutDown() {
+    public void shutDown() {
         WORKER.removeCallbacksAndMessages(null);
         WORKER.post(this::stop);
     }
 
     private void stop() {
         thaw(); // a frozen Chrome cannot save
-        new Runner(context, Mode.PROOT, Action.STOP).run();
+        new Runner(context, Action.STOP).run();
     }
 
     // While proot is stopped, each signal parks one thread of a traced process, so every thread needs its own.

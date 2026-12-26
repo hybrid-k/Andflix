@@ -8,11 +8,12 @@ async function tellPages(message) {
 }
 
 function receive(message) {
-  if (message.open) openers[message.open]();
+  if (message.open) openers[message.open](message);
   else tellPages(message);
 }
 
-function connect() {
+export function connect() {
+  if (port) return;
   port = chrome.runtime.connectNative(HOST);
   port.onMessage.addListener(receive);
   port.onDisconnect.addListener(() => {
@@ -22,12 +23,12 @@ function connect() {
 }
 
 export function send(message) {
-  if (!port) connect();
+  connect();
   port.postMessage(message);
 }
 
 export function listenToPages() {
-  chrome.runtime.onMessage.addListener(message => send(message));
+  chrome.runtime.onMessage.addListener(message => message.awake ? connect() : send(message));
 }
 
 export function listenToApp(functions) {

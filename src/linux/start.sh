@@ -8,10 +8,15 @@ display_ready() { [ -S $SOCKET ]; }
 chrome_ready() { ps -A -o CMDLINE | grep -q '[-]-type=renderer'; }
 
 # Cores come in groups that share a clock. Picks the fastest group of three or more, but not the slowest one of several.
+# Two cores are enough if they reach 3.2 GHz.
 fast_cores() {
   for group in /sys/devices/system/cpu/cpufreq/policy*; do
     echo "$(cat $group/cpuinfo_max_freq) $(cat $group/related_cpus)"
-  done | sort -n | awk '{ if (NR == 1) slowest = $0; else if (NF > 3) best = $0 } END { print (NR == 1 ? slowest : best) }' | cut -d' ' -f2-
+  done | sort -n | awk '{
+    if (NR == 1) slowest = $0
+    else if (NF > 3) best = $0
+    else if (NF == 3 && $1 >= 3200000) pair = $0
+  } END { print (NR == 1 ? slowest : best ? best : pair) }' | cut -d' ' -f2-
 }
 
 # Playback spread over all cores looks like little work, so Android lowers the clock and frames are dropped.
@@ -29,28 +34,9 @@ start_display() {
   echo $! > "$DISPLAY_PID"
 }
 
-all_extensions_installed() {
-  for id in $EXTENSIONS; do
-    ls -d $DEBIAN/home/tab/.config/google-chrome/Default/Extensions/${id}_* >/dev/null 2>&1 || return 1
-  done
-}
-
-# Straight to Netflix if all extensions are installed. Otherwise a page that waits for them.
-start_url() {
-  if all_extensions_installed
-  then echo https://www.netflix.com/browse
-  else echo file://$APP_DIR/start.html
-  fi
-}
-
 run_session() {
-  as_user APP_ID=$APP_ID MODE=$MODE DISPLAY=:0 SCALE="$SCALE" START_URL="$(start_url)" EXTRA_FLAGS="$EXTRA_FLAGS" $APP_DIR/session.sh
+  as_user APP_ID=$APP_ID DISPLAY=:0 SCALE="$SCALE" EXTRA_FLAGS="$EXTRA_FLAGS" $APP_DIR/session.sh
   not_stopping && stop
-}
-
-run_power() {
-  as_root APP_ID=$APP_ID $APP_DIR/power
-  [ $? = 10 ] && stop
 }
 
 start() {
@@ -61,11 +47,10 @@ start() {
   fi
   use_fast_cores 2>/dev/null
   copy_files
-  mount_debian || die "Mounting failed."
+  prepare_folders
   start_display
   background session
   wait_until 100 display_ready || { stop; tail -5 "$HERE/display.log"; die "The display did not start."; }
   echo @display
   wait_until 300 chrome_ready || { tail -5 "$HERE/session.log"; stop; die "Chrome did not start."; }
-  [ $MODE = proot ] || background power
 }

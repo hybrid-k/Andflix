@@ -25,9 +25,10 @@ public class Display {
         int shortSide = Math.min(screen.widthPixels, screen.heightPixels);
         width = Math.min(longSide, MAX_WIDTH);
         height = width * shortSide / longSide / 2 * 2;
-        scale = Math.max(1, screen.density * width / longSide);
+        scale = Math.max(1, Math.round(2 * screen.density * width / longSide) / 2f);
     }
 
+    /** In halves, so that a page has whole pixels at its edges. Otherwise Chrome would resize every picture of a video by one pixel. */
     public String scale() { return String.format(Locale.ROOT, "%.2f", scale); }
 
     void apply() {

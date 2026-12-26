@@ -10,3 +10,6 @@
 [data-uia="control-fullscreen-enter"] {
   visibility: hidden !important;
 }
+
+/* The page waits behind the menus, see go.js. With display: none, Netflix's own dialogs would fail and take the page with them. */
+html[andflix-behind] body { content-visibility: hidden !important; }

@@ -1,14 +1,13 @@
-# Installs Chrome into the Debian that the app has unpacked. Root and no root share the result.
+# Installs Chrome into the Debian that the app has unpacked.
 is_ready() { [ -x "$DEBIAN/opt/google/chrome/chrome" ] && [ ! -f "$DEBIAN.partial" ] && grep -q '^tab:' "$DEBIAN/etc/passwd"; }
 
 copy_files() {
   chrome=$DEBIAN/etc/opt/chrome
   mkdir -p "$DEBIAN$APP_DIR" "$chrome/policies/managed" "$chrome/native-messaging-hosts"
-  (cd "$HERE" && cp session.sh start.html keyboard-host audio-pump alive power *.crx update.xml "$DEBIAN$APP_DIR/")
+  (cd "$HERE" && cp session.sh start.html keyboard-host audio-pump alive *.crx update.xml "$DEBIAN$APP_DIR/")
   cp "$HERE/policy.json" "$chrome/policies/managed/andflix.json"
   cp "$HERE/native.json" "$chrome/native-messaging-hosts/app.andflix.keyboard.json"
   chmod -R 755 "$DEBIAN$APP_DIR" "$chrome"
-  give_to_app "$DEBIAN$APP_DIR" "$chrome"
 }
 
 prepare_network() {
@@ -27,18 +26,17 @@ link_own_path() {
 setup() {
   is_ready && return
   [ -d "$DEBIAN.new" ] || die "Debian was not downloaded."
-  [ -z "$(debian_pids)" ] && unmount_debian || die "An earlier setup is still running. Restart the device and try again."
+  nothing_left || die "An earlier setup is still running. Restart the device and try again."
   rm -rf "${DEBIAN:?}" && mv "$DEBIAN.new" "$DEBIAN" && touch "$DEBIAN.partial" || die "Cannot replace the earlier setup."
 
   prepare_network
   link_own_path
-  mount_debian || die "Mounting failed."
+  prepare_folders
   echo "Installing Chrome. This takes a few minutes…"
   cp "$HERE/install.sh" "$DEBIAN/root/install.sh"
   as_root APP_UID=$APP_UID /bin/bash /root/install.sh 2>"$HERE/install.log"
   result=$?
   rm -f "$DEBIAN/root/install.sh"
-  unmount_debian && give_to_app "$DEBIAN" "$DEBIAN.partial"
   [ $result = 0 ] || { tail -5 "$HERE/install.log"; die "Installing Chrome failed."; }
   rm -f "$DEBIAN.partial"
   is_ready || die "Setup is incomplete."
@@ -46,6 +44,6 @@ setup() {
 
 remove() {
   stop
-  unmount_debian || die "Still in use. Restart the device and try again."
+  wait_until 20 nothing_left || die "Still in use. Restart the device and try again."
   rm -rf "${DEBIAN:?}" "${DEBIAN:?}.new" "${DEBIAN:?}.partial"
 }

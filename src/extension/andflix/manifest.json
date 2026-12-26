@@ -1,15 +1,15 @@
 {
   "manifest_version": 3,
   "name": "Andflix",
-  "version": "1.8",
+  "version": "2.7",
   "description": "Connects Netflix to the Andflix app",
-  "permissions": ["nativeMessaging", "management", "tabs"],
+  "permissions": ["nativeMessaging", "management", "tabs", "cookies", "scripting", "storage"],
   "host_permissions": ["https://*.netflix.com/*"],
   "background": { "service_worker": "background/main.js", "type": "module" },
   "content_scripts": [
     {
       "matches": ["https://*.netflix.com/*"],
-      "js": ["page/app.js", "page/keyboard.js", "page/playback.js", "page/ready.js", "page/skip.js"],
+      "js": ["page/app.js", "page/go.js", "page/keyboard.js", "page/playback.js", "page/ready.js", "page/skip.js", "page/back.js"],
       "css": ["page/style.css"],
       "all_frames": true,
       "match_about_blank": true,
@@ -17,7 +17,7 @@
     },
     {
       "matches": ["https://*.netflix.com/*"],
-      "js": ["page/fullscreen.js"],
+      "js": ["page/fullscreen.js", "page/quality.js", "page/retry.js"],
       "world": "MAIN",
       "all_frames": true,
       "run_at": "document_start"

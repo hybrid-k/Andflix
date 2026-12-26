@@ -1,11 +1,13 @@
 package app.andflix.player;
 
+import android.content.Context;
 import android.graphics.Color;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewGroup.LayoutParams;
 import android.widget.LinearLayout;
 import com.termux.x11.LorieView;
@@ -21,13 +23,18 @@ public class LoadingCover {
     private static View cover;
     private static LorieView screen;
 
-    static void show(MainActivity player) {
-        if (ready) return;
-        LinearLayout box = new LinearLayout(player);
+    public static View create(Context context) {
+        LinearLayout box = new LinearLayout(context);
         box.setGravity(Gravity.CENTER);
         box.setBackgroundColor(Color.BLACK);
         box.setClickable(true);
-        box.addView(Spinner.create(player));
+        box.addView(Spinner.create(context));
+        return box;
+    }
+
+    static void show(MainActivity player) {
+        if (ready || cover != null && cover.getContext() == player) return;
+        View box = create(player);
         player.addContentView(box, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
         cover = box;
         screen = player.getLorieView();
@@ -38,7 +45,7 @@ public class LoadingCover {
         if (!ready) Log.i("Andflix", "Netflix is visible");
         ready = true;
         for (int delay : HIDE_POINTER_MS) MAIN.postDelayed(LoadingCover::nudgePointer, delay);
-        if (cover != null) cover.setVisibility(View.GONE);
+        if (cover != null) ((ViewGroup) cover.getParent()).removeView(cover);
         cover = null;
     }
 

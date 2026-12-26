@@ -20,6 +20,5 @@ stop() {
   wait_until 25 nothing_left || kill -KILL $(debian_pids) 2>/dev/null
   ! pid_alive "$DISPLAY_PID" || kill "$(cat "$DISPLAY_PID")"
   rm -f "$DISPLAY_PID"
-  wait_until 20 unmount_debian
   rm -f "$STOP_PID"
 }

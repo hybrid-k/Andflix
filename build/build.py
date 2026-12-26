@@ -10,8 +10,8 @@ import icons
 import keys
 import tools
 
-VERSION = "1.1"
-CODE = 51
+VERSION = "1.2"
+CODE = 52
 TARGET_SDK = 28  # the newest whose sandbox lets apps run programs from their own folder; Chrome shares that sandbox
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,7 +28,7 @@ R8_JAR = tools.jar("r8")
 AAPT2 = tools.aapt2()
 JAVA = SRC / "android" / "java"
 XZ_JAR = SRC / "android" / "lib" / "xz-1.10.jar"
-PROOT = SRC / "linux" / "mode" / "proot" / "lib"
+PROOT = SRC / "linux" / "lib"
 X11_APK = next(SRC.glob("android/lib/termux-x11-*.apk"))
 PROOT_LIBS = {
     "proot": "libproot.so",
@@ -84,6 +84,7 @@ def build_code(work, app_id, java):
 def script_files():
     scripts = (path for path in (SRC / "linux").rglob("*") if path.is_file() and path.parent != PROOT and path.name[0] != ".")
     files = {f"assets/linux/{path.name}": path.read_bytes() for path in scripts}
+    files["assets/menus.js"] = (SRC / "android" / "assets" / "menus.js").read_bytes()
     generated = extension.build(SRC / "extension")
     return files | {f"assets/linux/{name}": data for name, data in generated.items()}
 

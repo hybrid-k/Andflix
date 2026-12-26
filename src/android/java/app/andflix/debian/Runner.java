@@ -2,14 +2,11 @@ package app.andflix.debian;
 
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
-import app.andflix.mode.Mode;
 import app.andflix.player.Display;
 import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -20,18 +17,14 @@ public class Runner {
     private static final int MAX_TEXT = 1500;
 
     private final Context context;
-    private final Mode mode;
     private final Action action;
     private final StringBuilder text = new StringBuilder();
     private Consumer<String> onText = line -> { };
     private Runnable onDisplay = () -> { };
-    private boolean entered;
 
-    public Runner(Context context, Mode mode, Action action) {
+    public Runner(Context context, Action action) {
         this.context = context;
-        this.mode = mode;
         this.action = action;
-        entered = mode == Mode.PROOT;
     }
 
     public void onText(Consumer<String> listener) { onText = listener; }
@@ -41,7 +34,9 @@ public class Runner {
         try {
             if (action == Action.SETUP) new DebianImage(context).prepare(this::report);
             File scripts = Scripts.unpack(context);
-            Process process = new ProcessBuilder(mode.command(scripts, environment(), action.command())).redirectErrorStream(true).start();
+            ProcessBuilder script = new ProcessBuilder("/system/bin/sh", scripts + "/main.sh", action.command()).redirectErrorStream(true);
+            script.environment().putAll(environment());
+            Process process = script.start();
             process.getOutputStream().close();
             read(process);
             int code = process.waitFor();
@@ -52,7 +47,6 @@ public class Runner {
     }
 
     private Result.Status status(int code) {
-        if (!entered) return Result.Status.ROOT_DENIED;
         if (code == NOT_SET_UP) return Result.Status.NOT_SET_UP;
         return code == 0 ? Result.Status.OK : Result.Status.FAILED;
     }
@@ -60,8 +54,7 @@ public class Runner {
     private void read(Process process) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
         for (String line; (line = reader.readLine()) != null; ) {
-            if (line.equals(Mode.ENTERED)) entered = true;
-            else if (line.equals(DISPLAY)) onDisplay.run();
+            if (line.equals(DISPLAY)) onDisplay.run();
             else report(line);
         }
     }
@@ -71,21 +64,13 @@ public class Runner {
         if (action == Action.SETUP) onText.accept(text.toString());
     }
 
-    private Map<String, String> environment() throws IOException {
+    private Map<String, String> environment() {
         ApplicationInfo app = context.getApplicationInfo();
-        Map<String, String> env = new LinkedHashMap<>();
-        env.put("MODE", mode.name().toLowerCase(java.util.Locale.ROOT));
-        env.put("APP_ID", context.getPackageName());
-        env.put("FILES", context.getFilesDir().getPath());
-        env.put("APK", app.sourceDir);
-        env.put("LIBS", app.nativeLibraryDir);
-        env.put("LABEL", label());
-        env.put("SCALE", new Display(context).scale());
-        return env;
-    }
-
-    /** The SELinux sandbox that Android gave to this app. */
-    private static String label() throws IOException {
-        try (BufferedReader reader = new BufferedReader(new FileReader("/proc/self/attr/current"))) { return reader.readLine().replace("\0", "").trim(); }
+        return Map.of(
+                "APP_ID", context.getPackageName(),
+                "FILES", context.getFilesDir().getPath(),
+                "APK", app.sourceDir,
+                "LIBS", app.nativeLibraryDir,
+                "SCALE", new Display(context).scale());
     }
 }
