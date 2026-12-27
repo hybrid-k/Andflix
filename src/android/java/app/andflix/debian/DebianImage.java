@@ -1,7 +1,6 @@
 package app.andflix.debian;
 
 import android.content.Context;
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -9,8 +8,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.math.BigInteger;
-import java.net.HttpURLConnection;
-import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.DigestInputStream;
@@ -71,21 +69,12 @@ class DebianImage {
 
     private String save(String url) throws IOException {
         MessageDigest sha256 = sha256();
-        try (InputStream in = new DigestInputStream(open(url), sha256); OutputStream out = new FileOutputStream(file)) { copy(in, out); }
+        try (InputStream in = new DigestInputStream(Download.open(url, TIMEOUT), sha256); OutputStream out = new FileOutputStream(file)) { Download.copy(in, out); }
         return String.format("%064x", new BigInteger(1, sha256.digest()));
     }
 
     private static String fetch(String url) throws IOException {
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        try (InputStream in = open(url)) { copy(in, out); }
-        return out.toString("UTF-8");
-    }
-
-    private static InputStream open(String url) throws IOException {
-        HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
-        connection.setConnectTimeout(TIMEOUT);
-        connection.setReadTimeout(TIMEOUT);
-        return connection.getInputStream();
+        try (InputStream in = Download.open(url, TIMEOUT)) { return new String(Download.read(in), StandardCharsets.UTF_8); }
     }
 
     private static String last(Pattern pattern, String text) throws IOException {
@@ -93,11 +82,6 @@ class DebianImage {
         for (Matcher m = pattern.matcher(text); m.find(); ) if (m.group().compareTo(last) > 0) last = m.group();
         if (last.isEmpty()) throw new IOException("No Debian image found.");
         return last;
-    }
-
-    private static void copy(InputStream in, OutputStream out) throws IOException {
-        byte[] buffer = new byte[1 << 16];
-        for (int n; (n = in.read(buffer)) > 0; ) out.write(buffer, 0, n);
     }
 
     private static MessageDigest sha256() {

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Andflix",
-  "version": "2.7",
+  "version": "2.10",
   "description": "Connects Netflix to the Andflix app",
   "permissions": ["nativeMessaging", "management", "tabs", "cookies", "scripting", "storage"],
   "host_permissions": ["https://*.netflix.com/*"],

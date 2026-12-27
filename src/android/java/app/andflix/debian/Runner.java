@@ -34,6 +34,7 @@ public class Runner {
         try {
             if (action == Action.SETUP) new DebianImage(context).prepare(this::report);
             File scripts = Scripts.unpack(context);
+            if (action == Action.START || action == Action.SETUP) new Nfab(context).addTo(scripts);
             ProcessBuilder script = new ProcessBuilder("/system/bin/sh", scripts + "/main.sh", action.command()).redirectErrorStream(true);
             script.environment().putAll(environment());
             Process process = script.start();

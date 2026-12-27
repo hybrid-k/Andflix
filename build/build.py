@@ -10,8 +10,8 @@ import icons
 import keys
 import tools
 
-VERSION = "1.2"
-CODE = 52
+VERSION = "1.25"
+CODE = 53
 TARGET_SDK = 28  # the newest whose sandbox lets apps run programs from their own folder; Chrome shares that sandbox
 
 ROOT = Path(__file__).resolve().parents[1]

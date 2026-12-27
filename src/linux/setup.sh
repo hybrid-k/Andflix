@@ -4,7 +4,7 @@ is_ready() { [ -x "$DEBIAN/opt/google/chrome/chrome" ] && [ ! -f "$DEBIAN.partia
 copy_files() {
   chrome=$DEBIAN/etc/opt/chrome
   mkdir -p "$DEBIAN$APP_DIR" "$chrome/policies/managed" "$chrome/native-messaging-hosts"
-  (cd "$HERE" && cp session.sh start.html keyboard-host audio-pump alive *.crx update.xml "$DEBIAN$APP_DIR/")
+  (cd "$HERE" && cp session.sh start.html keyboard-host audio-pump alive *.crx *.xml "$DEBIAN$APP_DIR/")
   cp "$HERE/policy.json" "$chrome/policies/managed/andflix.json"
   cp "$HERE/native.json" "$chrome/native-messaging-hosts/app.andflix.keyboard.json"
   chmod -R 755 "$DEBIAN$APP_DIR" "$chrome"

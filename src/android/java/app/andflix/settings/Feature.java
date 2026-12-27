@@ -7,8 +7,8 @@ import java.util.Map;
 
 /** What can be turned on and off. Behind each one is an extension in Chrome, see extension/andflix/background/extensions.js. */
 public enum Feature {
-    FULL_HD("fullHd", "Full HD", "Plays videos in 1080p. Uses the extension New Netflix 1080p."),
-    AD_BLOCKER("adBlocker", "Ad blocker", "Removes ads on the Standard with ads plan. Uses the extension NFAB.");
+    FULL_HD("fullHd", "Full HD", "Play videos in 1080p"),
+    AD_BLOCKER("adBlocker", "Ad blocker", "Remove ads");
 
     final String title;
     final String text;

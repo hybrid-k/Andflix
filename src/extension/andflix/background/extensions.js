@@ -1,7 +1,7 @@
 // The other extensions, which the app's settings turn on and off.
 const FEATURES = {
   fullHd: ({ id }) => id === 'mdlbikciddolbenfkgggdegphnhmnfcg', // New Netflix 1080p
-  adBlocker: ({ name }) => name === 'Netflix AD Blocker',
+  adBlocker: ({ updateUrl }) => updateUrl === 'file:///opt/andflix/nfab.xml', // NFAB, whose ID changes with every release
 };
 const TRIES = 30;
 
