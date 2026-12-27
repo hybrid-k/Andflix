@@ -19,6 +19,8 @@
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
     </activity>
+    <activity android:name="app.andflix.launch.Anchor" android:exported="false" android:taskAffinity=".Anchor" android:excludeFromRecents="true"
+        android:theme="@android:style/Theme.Material.NoActionBar" />
     <activity android:name="app.andflix.browse.BrowseActivity" android:exported="false" android:taskAffinity=".MainActivity"
         android:theme="@android:style/Theme.Material.NoActionBar" android:windowSoftInputMode="adjustResize"
         android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|fontScale|locale|layoutDirection" />

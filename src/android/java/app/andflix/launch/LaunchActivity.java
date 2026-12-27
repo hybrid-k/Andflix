@@ -80,7 +80,7 @@ public class LaunchActivity extends Activity {
             runOnUiThread(() -> finished(action, result));
         }).start();
         if (action == Action.REMOVE) BrowseActivity.signOut();
-        else if (!isFor(PLAYER)) BrowseActivity.startOver();
+        else if (!isFor(PLAYER)) BrowseActivity.close();
     }
 
     private void finished(Action action, Result result) {

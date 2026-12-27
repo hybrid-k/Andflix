@@ -13,6 +13,7 @@ import app.andflix.browse.BrowseActivity;
 import app.andflix.debian.Action;
 import app.andflix.debian.Result;
 import app.andflix.debian.Runner;
+import app.andflix.launch.Anchor;
 import app.andflix.launch.LaunchActivity;
 import app.andflix.launch.Notice;
 import app.andflix.link.KeyboardLink;
@@ -51,6 +52,7 @@ public class SettingsActivity extends Activity {
     private void turnOff() {
         setContentView(LoadingCover.create(this));
         BrowseActivity.close();
+        Anchor.lift();
         new Thread(() -> {
             String outcome = isTurnedOff() ? Action.STOP.done : "Could not turn off";
             runOnUiThread(() -> {

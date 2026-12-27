@@ -7,8 +7,10 @@
   user-select: none;
 }
 
-[data-uia="control-fullscreen-enter"] {
-  visibility: hidden !important;
+/* The button and the space before it, so that the last button ends where the row does. */
+:has(> button[data-uia="control-fullscreen-enter"]),
+:has(+ * > button[data-uia="control-fullscreen-enter"]) {
+  display: none !important;
 }
 
 /* The page waits behind the menus, see go.js. With display: none, Netflix's own dialogs would fail and take the page with them. */

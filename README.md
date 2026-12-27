@@ -13,13 +13,15 @@ You need ARM64, Android 8 or later, and 2.5 GB of free space. Once installed, it
    If Google Play Protect says **Unsafe app blocked**, open **More details** and tap **Install anyway**. The warning appears because the app targets an older version of Android, which it needs to run Debian.
 2. Open Andflix and tap **Set up**. It installs Debian and Chrome, which takes a few minutes.
 
-## Good to know
+## Features
 
-- Open the app's settings with the <img src=".github/settings.svg" width="18" align="top" alt="settings"> button at the top.
-- Leaving the app or swiping it away only pauses it, so it reopens right away. It turns off after 30 minutes. To turn it off now, tap **Turn off** in the settings.
-- FHD works together with the third-party extension [New Netflix 1080p](https://chromewebstore.google.com/detail/new-netflix-1080p/mdlbikciddolbenfkgggdegphnhmnfcg), which is installed automatically. It could therefore be blocked at any time.
-- Ads are removed by [NFAB](https://github.com/hybrid-k/NFAB), an extension I made that is installed along with the app. If you do not want it, turn it off in the settings.
-- The menus run in WebView. Video is played by the CPU in proot, without root, so it may stutter on slow devices.
+- **FHD (1080p)**: Plays videos in FHD with the third-party extension [New Netflix 1080p](https://chromewebstore.google.com/detail/new-netflix-1080p/mdlbikciddolbenfkgggdegphnhmnfcg), which is installed automatically. It could therefore be blocked at any time.
+- **Ad blocking**: Removes ads with [NFAB](https://github.com/hybrid-k/NFAB), an extension I made that is installed along with the app.
+- **Playback speed**: Brings back Netflix's own speed button, which is hidden in web browsers on ad-supported plans.
+- **No root**: The menus run in WebView, and video is played by the CPU in proot. It may stutter on slow devices.
+- **Reopens right away**: Leaving the app or swiping it away only pauses it. It turns off after 30 minutes.
+
+You can turn FHD, ad blocking and the speed button on and off in the settings, which open with the <img src=".github/settings.svg" width="18" align="top" alt="settings"> button at the top.
 
 ## License
 

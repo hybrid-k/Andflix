@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.MutableContextWrapper;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.net.Uri;
@@ -39,6 +40,7 @@ public class BrowseActivity extends Activity {
     private static final int RETRY_MS = 3000;
     private static final int PREPARE_MS = 300;
     private static final String SIGNED_IN = "signedIn";
+    private static final String PROFILE = "profile";
     private static BrowseActivity shown;
     private static WebView kept; // of an app that was swiped away, so that it opens at once
 
@@ -68,7 +70,7 @@ public class BrowseActivity extends Activity {
         screen.addView(loading); // over the web view, because Android slows down one that is hidden
         setContentView(screen);
         if (session().isEmpty() && !getPreferences(MODE_PRIVATE).getBoolean(SIGNED_IN, false)) KeyboardLink.askForSession();
-        if (Netflix.hasProfile(session())) KeyboardLink.prepare(session(), "[]"); // a title may be chosen as soon as the menus are there
+        if (Netflix.profileOf(session()) != null) KeyboardLink.prepare(session(), "[]"); // a title may be chosen as soon as the menus are there
         if (loaded) show();
         else load();
     }
@@ -98,13 +100,6 @@ public class BrowseActivity extends Activity {
         kept = null;
     }
 
-    /** Closes the menus and lets Netflix ask who is watching, like a browser that has just been opened. */
-    public static void startOver() {
-        close();
-        WebEngine.prepare();
-        Netflix.askForProfile(CookieManager.getInstance());
-    }
-
     /** Takes over the sign-in of Chrome. */
     public static void useSession(String session) {
         Netflix.useSession(CookieManager.getInstance(), session);
@@ -124,9 +119,18 @@ public class BrowseActivity extends Activity {
     private void load() {
         if (isDestroyed()) return;
         loading.setVisibility(View.VISIBLE);
+        keepProfile();
         web.loadUrl(Netflix.HOME);
         giveUpAt = SystemClock.uptimeMillis() + GIVE_UP_MS;
         again(look, LOOK_MS);
+    }
+
+    /** Netflix asks who is watching only until someone has chosen a profile. Another one can be chosen in its menus. */
+    private void keepProfile() {
+        String profile = Netflix.profileOf(session());
+        SharedPreferences memory = getPreferences(MODE_PRIVATE);
+        if (profile == null) memory.edit().remove(PROFILE).apply(); // signed out
+        else if (profile.equals(memory.getString(PROFILE, null))) Netflix.keepProfileChosen(CookieManager.getInstance());
     }
 
     private void again(Runnable step, int delay) {
@@ -157,8 +161,11 @@ public class BrowseActivity extends Activity {
     }
 
     private void prepare() {
-        if (isDestroyed() || loading.getVisibility() != View.GONE || !Netflix.hasProfile(session())) return;
-        getPreferences(MODE_PRIVATE).edit().putBoolean(SIGNED_IN, true).apply();
+        String profile = Netflix.profileOf(session());
+        if (isDestroyed() || loading.getVisibility() != View.GONE || profile == null) return;
+        SharedPreferences.Editor memory = getPreferences(MODE_PRIVATE).edit().putBoolean(SIGNED_IN, true);
+        if (Netflix.isProfileChosen(CookieManager.getInstance())) memory.putString(PROFILE, profile);
+        memory.apply();
         web.evaluateJavascript("window.andflix?.nextTitles()", titles -> {
             if (!"null".equals(titles)) KeyboardLink.prepare(session(), titles);
             else if (SystemClock.uptimeMillis() < giveUpAt) again(prepare, LOOK_MS);
@@ -242,6 +249,7 @@ public class BrowseActivity extends Activity {
     @Override protected void onStart() {
         super.onStart();
         visible = true;
+        keepProfile();
         web.onResume();
     }
 
@@ -264,7 +272,7 @@ public class BrowseActivity extends Activity {
 
     @Override public void onBackPressed() {
         if (web.canGoBack()) web.goBack();
-        else moveTaskToBack(true);
+        else startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME));
     }
 
     @Override protected void onDestroy() {

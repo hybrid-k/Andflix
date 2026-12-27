@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "netflix-speeder",
+  "version": "1.0",
+  "description": "Brings back Netflix's own playback speed button.",
+  "content_scripts": [
+    {
+      "matches": ["https://www.netflix.com/*"],
+      "js": ["speeder.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ]
+}

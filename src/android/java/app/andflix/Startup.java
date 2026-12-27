@@ -5,6 +5,7 @@ import android.content.ContentProvider;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.net.Uri;
+import app.andflix.launch.Anchor;
 import app.andflix.link.KeyboardLink;
 import app.andflix.link.PowerLink;
 import app.andflix.link.SoundLink;
@@ -15,6 +16,7 @@ public class Startup extends ContentProvider {
     @Override public boolean onCreate() {
         Application app = (Application) getContext().getApplicationContext();
         app.registerActivityLifecycleCallbacks(new PlayerHooks());
+        app.registerActivityLifecycleCallbacks(new Anchor.Hooks());
         new KeyboardLink(app).start();
         new SoundLink(app).start();
         new PowerLink(app).start();

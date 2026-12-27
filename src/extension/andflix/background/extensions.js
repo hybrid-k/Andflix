@@ -2,6 +2,7 @@
 const FEATURES = {
   fullHd: ({ id }) => id === 'mdlbikciddolbenfkgggdegphnhmnfcg', // New Netflix 1080p
   adBlocker: ({ updateUrl }) => updateUrl === 'file:///opt/andflix/nfab.xml', // NFAB, whose ID changes with every release
+  speed: ({ name }) => name === 'netflix-speeder',
 };
 const TRIES = 30;
 

@@ -13,13 +13,15 @@ ARM64, 안드로이드 8 이상, 빈 공간 2.5GB가 필요합니다. 설치한 
    Google Play 프로텍트에 **안전하지 않은 앱 차단됨**이 뜨면 **세부정보 더보기**를 펼쳐 **무시하고 설치하기**를 누릅니다. Debian을 실행하려고 이전 버전 Android에 맞춰 만들어서 나오는 경고입니다.
 2. Andflix를 열고 **Set up**을 누릅니다. Debian과 Chrome을 설치하므로 몇 분 걸립니다.
 
-## 알아둘 점
+## 기능
 
-- 앱 내 설정은 상단 <img src=".github/settings.svg" width="18" align="top" alt="설정">으로 열 수 있습니다.
-- 나가거나 밀어서 닫으면 잠깐 멈출 뿐이라 바로 다시 열립니다. 30분이 지나면 꺼지고, 바로 끄려면 설정에서 **Turn off**를 누릅니다.
-- FHD는 자동으로 설치되는 제3자 확장 [New Netflix 1080p](https://chromewebstore.google.com/detail/new-netflix-1080p/mdlbikciddolbenfkgggdegphnhmnfcg)와 함께 동작합니다. 따라서 언제든지 막힐 수 있습니다.
-- 광고는 함께 설치되는 제가 만든 확장 [NFAB](https://github.com/hybrid-k/NFAB)가 없앱니다. 원하지 않으면 설정에서 끄면 됩니다.
-- 메뉴는 웹뷰로 띄우고, 영상은 루트 권한 없이 proot에서 CPU로 재생합니다. 느린 기기에서는 끊길 수 있습니다.
+- **FHD (1080p)**: 자동으로 설치되는 제3자 확장 [New Netflix 1080p](https://chromewebstore.google.com/detail/new-netflix-1080p/mdlbikciddolbenfkgggdegphnhmnfcg)로 영상을 FHD로 재생합니다. 따라서 언제든지 막힐 수 있습니다.
+- **광고 차단**: 함께 설치되는 제가 만든 확장 [NFAB](https://github.com/hybrid-k/NFAB)가 광고를 없앱니다.
+- **배속 버튼 부활**: 광고형 요금제의 웹에서는 숨겨지는 넷플릭스 배속 버튼을 되살립니다.
+- **루트 불필요**: 메뉴는 웹뷰로 띄우고, 영상은 proot에서 CPU로 재생합니다. 느린 기기에서는 끊길 수 있습니다.
+- **바로 다시 열림**: 나가거나 밀어서 닫으면 잠깐 멈출 뿐입니다. 30분이 지나면 꺼집니다.
+
+FHD, 광고 차단, 배속 버튼은 상단 <img src=".github/settings.svg" width="18" align="top" alt="설정">으로 여는 설정에서 켜고 끌 수 있습니다.
 
 ## 라이선스
 
